@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Angel Brod — Broderies artisanales</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --blue: #2ea3c8;
+      --blue-dark: #1f82a3;
+      --bg: #f4f9fb;
+      --card: #ffffff;
+      --text: #1f333d;
+      --muted: #5c7380;
+      --border: #d9e8ef;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+    .brand-title { font-family: Georgia, serif; font-size: 1.35rem; font-weight: 700; }
+    .brand-sub { font-size: 0.72rem; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+    .nav { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .btn:hover { background: var(--blue-dark); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger { background: #c64545; }
+
+    .hero {
+      background: linear-gradient(135deg, #43b6d8 0%, #248fb2 100%);
+      color: #fff;
+      text-align: center;
+      padding: 4rem 1.5rem;
+    }
+    .hero h1 { font-family: Georgia, serif; font-size: clamp(2rem, 4.5vw, 3.2rem); font-weight: 500; margin-bottom: 1rem; }
+    .hero h1 em { font-style: italic; }
+    .hero p { max-width: 620px; margin: 0 auto 1.6rem; opacity: 0.96; }
+    .pills { display: flex; justify-content: center; gap: 0.7rem; flex-wrap: wrap; }
+    .pill {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 0.4rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    main { max-width: 1120px; margin: 2.5rem auto; padding: 0 1.25rem; }
+    .section-head { margin-bottom: 1.25rem; }
+    .section-head h2 { font-size: 1.6rem; margin-bottom: 0.2rem; }
+    .section-head p { color: var(--muted); }
+
+    .cats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+    .cat-btn {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 0.6rem;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .cat-btn.active { border-color: var(--blue); background: #eaf7fc; color: var(--blue-dark); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.4rem;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img { width: 100%; height: 230px; object-fit: cover; background: #e8f2f6; }
+    .card-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
+    .tag { font-size: 0.75rem; font-weight: 700; color: var(--blue-dark); text-transform: uppercase; }
+    .desc { color: var(--muted); font-size: 0.92rem; white-space: pre-wrap; }
+
+    .admin-box {
+      background: #fff;
+      border: 2px solid var(--blue);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin-bottom: 2rem;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.9rem;
+      margin: 0.9rem 0;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+    }
+    textarea { min-height: 80px; margin-bottom: 0.9rem; }
+    .hidden { display: none; }
+    .msg { margin-top: 0.6rem; font-size: 0.9rem; color: var(--blue-dark); }
+
+    .modal-bg {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+    }
+    .modal-bg.hidden { display: none; }
+    .modal {
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div>
+      <div class="brand-title">Angel Brod</div>
+      <div class="brand-sub">Broderies artisanales</div>
+    </div>
+  </div>
+  <div class="nav">
+    <a href="#creations" style="text-decoration:none;color:var(--text);font-weight:600;">Nos créations</a>
+    <button id="loginOpenBtn" class="btn btn-ghost">Espace admin</button>
+    <button id="logoutBtn" class="btn btn-ghost hidden">Déconnexion</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Des broderies <em>faites avec amour</em>, pour embellir votre quotidien</h1>
+  <p>Chaque pièce est unique, brodée à la main avec soin. Découvrez notre collection de cadres, plateaux, coussins et broderies.</p>
+  <div class="pills">
+    <span class="pill">Fait main</span>
+    <span class="pill">Pièce unique</span>
+    <span class="pill">Livraison disponible</span>
+  </div>
+</section>
+
+<main id="creations">
+  <section id="adminBox" class="admin-box hidden">
+    <h3>Ajouter une photo et sa description</h3>
+    <form id="uploadForm">
+      <div class="form-grid">
+        <input type="text" id="title" required placeholder="Titre (ex : Coussin fleuri)" />
+        <select id="category" required>
+          <option value="broderie simple">Broderie simple</option>
+          <option value="cadre">Cadre</option>
+          <option value="plateau">Plateau</option>
+          <option value="coussin">Coussin</option>
+          <option value="autres">Autres</option>
+        </select>
+        <input type="file" id="photo" accept="image/*" required />
+      </div>
+      <textarea id="description" placeholder="Description de la création..."></textarea>
+      <button type="submit" class="btn" id="publishBtn">Publier</button>
+      <div id="uploadMsg" class="msg"></div>
+    </form>
+  </section>
+
+  <div class="section-head">
+    <h2>Nos créations</h2>
+    <p>Filtrez par catégorie pour trouver votre bonheur</p>
+  </div>
+
+  <div class="cats" id="cats">
+    <button class="cat-btn active" data-cat="all">Tout voir</button>
+    <button class="cat-btn" data-cat="broderie simple">Broderie simple</button>
+    <button class="cat-btn" data-cat="cadre">Cadre</button>
+    <button class="cat-btn" data-cat="plateau">Plateau</button>
+    <button class="cat-btn" data-cat="coussin">Coussin</button>
+    <button class="cat-btn" data-cat="autres">Autres</button>
+  </div>
+
+  <div class="grid" id="gallery">Chargement...</div>
+</main>
+
+<div id="loginModal" class="modal-bg hidden">
+  <form id="loginForm" class="modal">
+    <h3>Connexion admin</h3>
+    <input type="email" id="email" required placeholder="Votre e-mail" />
+    <input type="password" id="password" required placeholder="Votre mot de passe" />
+    <div id="loginMsg" class="msg"></div>
+    <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
+      <button type="button" id="cancelLogin" class="btn btn-ghost">Annuler</button>
+      <button type="submit" class="btn">Connexion</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://mdwgxwcibmofuuwzavbc.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1kd2d4d2NpYm1vZnV1d3phdmJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1ODE3NzQsImV4cCI6MjEwODE1Nzc3NH0.A0q0frK8saOFNCJzfzrjQo9mk85cU6t8wibarn_jvYk";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let user = null;
+  let items = [];
+  let currentCat = "all";
+
+  const gallery = document.getElementById("gallery");
+  const adminBox = document.getElementById("adminBox");
+  const loginOpenBtn = document.getElementById("loginOpenBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const loginModal = document.getElementById("loginModal");
+
+  function syncAuthUI() {
+    adminBox.classList.toggle("hidden", !user);
+    loginOpenBtn.classList.toggle("hidden", !!user);
+    logoutBtn.classList.toggle("hidden", !user);
+  }
+
+  async function initAuth() {
+    const { data: { session } } = await db.auth.getSession();
+    user = session?.user || null;
+    syncAuthUI();
+    db.auth.onAuthStateChange((_e, s) => {
+      user = s?.user || null;
+      syncAuthUI();
+      render();
+    });
+  }
+
+  loginOpenBtn.onclick = () => loginModal.classList.remove("hidden");
+  document.getElementById("cancelLogin").onclick = () => loginModal.classList.add("hidden");
+
+  document.getElementById("loginForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const loginMsg = document.getElementById("loginMsg");
+    loginMsg.textContent = "Connexion...";
+    const { error } = await db.auth.signInWithPassword({
+      email: document.getElementById("email").value.trim(),
+      password: document.getElementById("password").value
+    });
+    if (error) {
+      loginMsg.textContent = "E-mail ou mot de passe incorrect.";
+    } else {
+      loginMsg.textContent = "";
+      loginModal.classList.add("hidden");
+      e.target.reset();
+    }
+  };
+
+  logoutBtn.onclick = () => db.auth.signOut();
+
+  async function loadItems() {
+    const { data, error } = await db.from("creations").select("*").order("created_at", { ascending: false });
+    if (error) {
+      gallery.textContent = "Impossible de charger les photos pour l'instant.";
+      return;
+    }
+    items = data || [];
+    render();
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  function render() {
+    const list = currentCat === "all" ? items : items.filter(i => i.category === currentCat);
+    if (!list.length) {
+      gallery.innerHTML = "<p style='color:var(--muted)'>Aucune photo dans cette catégorie pour le moment.</p>";
+      return;
+    }
+    gallery.innerHTML = list.map(i => `
+      <article class="card">
+        <img src="${esc(i.image_url)}" alt="${esc(i.title)}" loading="lazy" />
+        <div class="card-body">
+          <div class="tag">${esc(i.category)}</div>
+          <h3>${esc(i.title)}</h3>
+          ${i.description ? `<p class="desc">${esc(i.description)}</p>` : ""}
+          ${user ? `<button class="btn btn-danger" style="margin-top:auto" onclick="delItem('${i.id}')">Supprimer</button>` : ""}
+        </div>
+      </article>
+    `).join("");
+  }
+
+  document.getElementById("cats").onclick = (e) => {
+    const btn = e.target.closest(".cat-btn");
+    if (!btn) return;
+    document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentCat = btn.dataset.cat;
+    render();
+  };
+
+  document.getElementById("uploadForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById("uploadMsg");
+    const publishBtn = document.getElementById("publishBtn");
+    publishBtn.disabled = true;
+    msg.textContent = "Envoi en cours...";
+    try {
+      const file = document.getElementById("photo").files[0];
+      const ext = file.name.split(".").pop();
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error: upErr } = await db.storage.from("photos").upload(path, file);
+      if (upErr) throw upErr;
+      const { data: pub } = db.storage.from("photos").getPublicUrl(path);
+      const { error: insErr } = await db.from("creations").insert([{
+        title: document.getElementById("title").value.trim(),
+        category: document.getElementById("category").value,
+        description: document.getElementById("description").value.trim(),
+        image_url: pub.publicUrl
+      }]);
+      if (insErr) throw insErr;
+      msg.textContent = "Photo publiée !";
+      e.target.reset();
+      await loadItems();
+    } catch (err) {
+      msg.textContent = "Erreur : " + err.message;
+    } finally {
+      publishBtn.disabled = false;
+    }
+  };
+
+  window.delItem = async (id) => {
+    if (!confirm("Supprimer cette photo ?")) return;
+    await db.from("creations").delete().eq("id", id);
+    await loadItems();
+  };
+
+  initAuth().then(loadItems);
+</script>
+</body>
+</html>
